@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pelacak Lokasi dari Foto</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: #4a4a4a;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            font-size: 16px;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .main-content {
+            background-color: #e0e0e0;
+            padding: 30px;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .upload-section {
+            margin-bottom: 30px;
+        }
+        
+        .upload-area {
+            border: 2px dashed #9e9e9e;
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            background-color: #f0f0f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            background-color: #e8e8e8;
+            border-color: #757575;
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            color: #757575;
+            margin-bottom: 15px;
+        }
+        
+        .upload-text {
+            font-size: 18px;
+            color: #616161;
+            margin-bottom: 10px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .button {
+            background-color: #616161;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 10px 5px;
+        }
+        
+        .button:hover {
+            background-color: #424242;
+        }
+        
+        .button:active {
+            background-color: #212121;
+        }
+        
+        .button-primary {
+            background-color: #757575;
+        }
+        
+        .button-primary:hover {
+            background-color: #616161;
+        }
+        
+        .preview-section {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .preview-title {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #424242;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+        
+        .result-section {
+            background-color: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .result-title {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #424242;
+        }
+        
+        .result-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .map-placeholder {
+            flex: 1;
+            min-width: 300px;
+            height: 200px;
+            background-color: #bdbdbd;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #616161;
+        }
+        
+        .info-panel {
+            flex: 1;
+            min-width: 300px;
+            background-color: #e0e0e0;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        
+        .info-item {
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #bdbdbd;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            color: #424242;
+        }
+        
+        .info-value {
+            color: #616161;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #757575;
+            font-size: 14px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .button {
+                display: block;
+                width: 100%;
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Pelacak Lokasi dari Foto</h1>
+            <p class="description">Unggah foto seseorang untuk melacak lokasi terakhir mereka berdasarkan metadata foto</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📷</div>
+                    <p class="upload-text">Klik atau seret foto ke sini</p>
+                    <p>Format yang didukung: JPG, PNG, JPEG</p>
+                    <input type="file" id="fileInput" class="file-input" accept="image/jpeg, image/png">
+                </div>
+                <div style="text-align: center; margin-top: 15px;">
+                    <button class="button button-primary" id="trackButton" disabled>Lacak Lokasi</button>
+                    <button class="button" id="resetButton">Reset</button>
+                </div>
+            </div>
+            
+            <div class="preview-section">
+                <h3 class="preview-title">Pratinjau Foto</h3>
+                <img id="previewImage" class="preview-image" alt="Pratinjau foto yang diunggah">
+            </div>
+            
+            <div class="result-section" id="resultSection">
+                <h3 class="result-title">Hasil Pelacakan</h3>
+                <div class="result-content">
+                    <div class="map-placeholder">
+                        Peta akan ditampilkan di sini
+                    </div>
+                    <div class="info-panel">
+                        <div class="info-item">
+                            <div class="info-label">Nama File:</div>
+                            <div class="info-value" id="fileName">-</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Ukuran File:</div>
+                            <div class="info-value" id="fileSize">-</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Tanggal Pengambilan:</div>
+                            <div class="info-value" id="captureDate">-</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Lokasi Terakhir:</div>
+                            <div class="info-value" id="locationInfo">-</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Koordinat:</div>
+                            <div class="info-value" id="coordinates">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Halaman ini hanya untuk tujuan demonstrasi. Pelacakan lokasi nyata memerlukan teknologi yang lebih canggih.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+            const previewImage = document.getElementById('previewImage');
+            const trackButton = document.getElementById('trackButton');
+            const resetButton = document.getElementById('resetButton');
+            const resultSection = document.getElementById('resultSection');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            const captureDate = document.getElementById('captureDate');
+            const locationInfo = document.getElementById('locationInfo');
+            const coordinates = document.getElementById('coordinates');
+            
+            // Event listener untuk area upload
+            uploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            // Event listener untuk drag and drop
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = '#e8e8e8';
+                uploadArea.style.borderColor = '#757575';
+            });
+            
+            uploadArea.addEventListener('dragleave', function() {
+                uploadArea.style.backgroundColor = '#f0f0f0';
+                uploadArea.style.borderColor = '#9e9e9e';
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = '#f0f0f0';
+                uploadArea.style.borderColor = '#9e9e9e';
+                
+                if (e.dataTransfer.files.length) {
+                    handleFile(e.dataTransfer.files[0]);
+                }
+            });
+            
+            // Event listener untuk input file
+            fileInput.addEventListener('change', function() {
+                if (this.files.length) {
+                    handleFile(this.files[0]);
+                }
+            });
+            
+            // Event listener untuk tombol lacak
+            trackButton.addEventListener('click', function() {
+                if (fileInput.files.length) {
+                    simulateTracking(fileInput.files[0]);
+                }
+            });
+            
+            // Event listener untuk tombol reset
+            resetButton.addEventListener('click', function() {
+                resetForm();
+            });
+            
+            // Fungsi untuk menangani file yang diunggah
+            function handleFile(file) {
+                // Validasi tipe file
+                if (!file.type.match('image/jpeg') && !file.type.match('image/png')) {
+                    alert('Hanya file JPG dan PNG yang didukung.');
+                    return;
+                }
+                
+                // Tampilkan preview gambar
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    previewImage.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+                
+                // Aktifkan tombol lacak
+                trackButton.disabled = false;
+            }
+            
+            // Fungsi untuk mensimulasikan proses pelacakan
+            function simulateTracking(file) {
+                // Tampilkan loading state
+                trackButton.textContent = 'Melacak...';
+                trackButton.disabled = true;
+                
+                // Simulasi proses pelacakan (dalam aplikasi nyata, ini akan memproses metadata foto)
+                setTimeout(function() {
+                    // Data simulasi
+                    const fileSizeInKB = Math.round(file.size / 1024);
+                    const currentDate = new Date();
+                    const captureDateValue = new Date(currentDate.getTime() - Math.random() * 7 * 24 * 60 * 60 * 1000);
+                    
+                    // Lokasi acak di Indonesia
+                    const locations = [
+                        { name: "Jakarta", lat: -6.2088, lng: 106.8456 },
+                        { name: "Bandung", lat: -6.9175, lng: 107.6191 },
+                        { name: "Surabaya", lat: -7.2504, lng: 112.7688 },
+                        { name: "Yogyakarta", lat: -7.7956, lng: 110.3695 },
+                        { name: "Bali", lat: -8.4095, lng: 115.1889 }
+                    ];
+                    
+                    const randomLocation = locations[Math.floor(Math.random() * locations.length)];
+                    
+                    // Update informasi hasil
+                    fileName.textContent = file.name;
+                    fileSize.textContent = fileSizeInKB + ' KB';
+                    captureDate.textContent = captureDateValue.toLocaleDateString('id-ID');
+                    locationInfo.textContent = randomLocation.name;
+                    coordinates.textContent = `${randomLocation.lat.toFixed(4)}, ${randomLocation.lng.toFixed(4)}`;
+                    
+                    // Tampilkan hasil
+                    resultSection.style.display = 'block';
+                    
+                    // Reset tombol
+                    trackButton.textContent = 'Lacak Lokasi';
+                    trackButton.disabled = false;
+                }, 2000); // Simulasi delay 2 detik
+            }
+            
+            // Fungsi untuk mereset form
+            function resetForm() {
+                fileInput.value = '';
+                previewImage.style.display = 'none';
+                trackButton.disabled = true;
+                resultSection.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
